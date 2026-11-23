@@ -92,15 +92,7 @@ module Lesli
             assert_equal [:reset, :seed, :configure, :status], tasks.events
         end
 
-        test "build prepares, seeds, configures, and reports status in order" do
-            tasks = RecordingDatabaseTasks.new
-
-            tasks.build
-
-            assert_equal [:prepare, :seed, :configure, :status], tasks.events
-        end
-
-        test "prepare does not load seeds" do
+        test "prepare configures once after Rails preparation" do
             tasks = RecordingDatabaseTasks.new
 
             tasks.prepare
@@ -131,11 +123,6 @@ module Lesli
 
         test "seed loading runs engines before the host application" do
             events = []
-            requested_tasks = []
-            host_seed_task = Object.new
-            host_seed_task.define_singleton_method(:invoke) do
-                events << :host_application
-            end
 
             DatabaseTasksFirstEngine::Engine.events = events
             DatabaseTasksSecondEngine::Engine.events = events
@@ -146,17 +133,12 @@ module Lesli
                 "DatabaseTasksSecondEngine" => {}
             }
 
-            task_lookup = lambda do |task_name|
-                requested_tasks << task_name
-                host_seed_task
-            end
-
             info = lambda do |message|
                 events << :host_message if message == "Loading seeds for: Main app"
             end
 
             with_singleton_method(LesliSystem, :engines, -> { engines }) do
-                with_singleton_method(Rake::Task, :[], task_lookup) do
+                with_singleton_method(Rails.application, :load_seed, -> { events << :host_application }) do
                     with_singleton_method(Termline, :info, info) do
                         with_singleton_method(Termline, :br, ->(_lines) {}) do
                             DatabaseTasks.new.send(:seed_database)
@@ -174,30 +156,54 @@ module Lesli
                 ],
                 events
             )
-            assert_equal ["db:seed"], requested_tasks
         ensure
             DatabaseTasksFirstEngine::Engine.events = nil
             DatabaseTasksSecondEngine::Engine.events = nil
         end
 
-        test "database preparation restores the Rails seed loader" do
+        test "prepare loads seeds only when requested by Rails and configures once" do
             database_tasks = ActiveRecord::Tasks::DatabaseTasks
             original_seed_loader = database_tasks.seed_loader
-            seed_loader_during_prepare = nil
 
-            prepare_task = Object.new
-            prepare_task.define_singleton_method(:invoke) do
-                seed_loader_during_prepare = database_tasks.seed_loader
+            [true, false].each do |initialize_database|
+                tasks = RecordingDatabaseTasks.new
+                # Exercise the real Rails integration, keeping other operations recorded.
+                tasks.define_singleton_method(:prepare_database) do
+                    DatabaseTasks.instance_method(:prepare_database).bind_call(self)
+                end
+                prepare_task = Object.new
+                prepare_task.define_singleton_method(:invoke) do
+                    tasks.events << :prepare
+                    database_tasks.load_seed if initialize_database
+                end
+
+                with_singleton_method(Rake::Task, :[], ->(_name) { prepare_task }) do
+                    with_singleton_method(Termline, :info, ->(_message) {}) do
+                        tasks.prepare
+                    end
+                end
+
+                expected = initialize_database ? [:prepare, :seed, :configure, :status] : [:prepare, :configure, :status]
+                assert_equal expected, tasks.events
+                assert_same original_seed_loader, database_tasks.seed_loader
             end
+        end
+
+        test "failed database preparation restores the Rails seed loader" do
+            database_tasks = ActiveRecord::Tasks::DatabaseTasks
+            original_seed_loader = database_tasks.seed_loader
+            prepare_task = Object.new
+            prepare_task.define_singleton_method(:invoke) { raise "Migration failed" }
 
             with_singleton_method(Rake::Task, :[], ->(_task_name) { prepare_task }) do
                 with_singleton_method(Termline, :info, ->(_message) {}) do
-                    DatabaseTasks.new.send(:prepare_database)
+                    error = assert_raises(RuntimeError) do
+                        DatabaseTasks.new.send(:prepare_database)
+                    end
+                    assert_equal "Migration failed", error.message
                 end
             end
 
-            refute_same original_seed_loader, seed_loader_during_prepare
-            assert_respond_to seed_loader_during_prepare, :load_seed
             assert_same original_seed_loader, database_tasks.seed_loader
         end
 

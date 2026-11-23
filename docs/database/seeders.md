@@ -11,13 +11,11 @@ Run database tasks through the host Rails application:
 | Command | Behavior |
 | --- | --- |
 | `bin/rails lesli:db:prepare` | Runs Rails `db:prepare`, configures Lesli for every account, and prints system status |
-| `bin/rails lesli:db:build` | Prepares the schema, loads engine and host seeds, configures Lesli, and prints status without dropping the database |
 | `bin/rails lesli:db:seed` | Loads engine and host seeds, configures Lesli accounts and installed modules, and prints status |
 | `bin/rails lesli:db:rebuild` | Drops and recreates the database, seeds it, configures accounts, and prints status |
 | `bin/rails db:migrate:status` | Shows the migration state assembled from the host and installed engines |
 
-`lesli:db:prepare` does not load seed data, even when Rails creates a new database. This makes it suitable for applying schema changes and initializing installed engines without creating demo records. Lesli temporarily disables the Rails seed loader while preserving the rest of the standard `db:prepare` behavior.
-
+`lesli:db:prepare` follows Rails' native initialization behavior. When Rails requests seeds for a newly initialized database, Lesli loads engine seeds first and host seeds afterward. An already initialized database is migrated and configured without rerunning seeds.
 ```shell
 bin/rails lesli:db:prepare
 ```
@@ -30,16 +28,6 @@ The configuration phase also:
 * Scans and imports translations when LesliBabel is installed
 
 These operations are designed to be repeatable. Existing engine accounts are reused, and account-initialization activities are recorded only when a new engine account is created.
-
-### Non-destructive build
-
-`lesli:db:build` combines database preparation, seed loading, Lesli configuration, and the status report:
-
-```shell
-bin/rails lesli:db:build
-```
-
-Unlike `lesli:db:rebuild`, it does not drop the database and can run in any Rails environment. Use it when a new or existing environment needs both migrations and required seed records. The task is only as safe and repeatable as the loaded seeders, so review them and back up persistent data before using it in production.
 
 ### Destructive rebuild
 
@@ -61,7 +49,7 @@ The task runs only in the Rails development and test environments and refuses to
 
 1. Reads installed engines from `LesliSystem.engines`.
 2. Calls `Engine.load_seed` for each installed Lesli engine, excluding the host application's `Root` entry.
-3. Invokes the host application's standard `db:seed` task.
+3. Calls `Rails.application.load_seed` for the host application. This avoids calling the Rails seed loader recursively during preparation.
 4. Rebuilds resources and initializes every Lesli account and its installed engines.
 5. Synchronizes privileges and translations when LesliShield or LesliBabel are installed.
 6. Prints Lesli system status.
@@ -145,6 +133,8 @@ end
 ---
 
 ## Configuration and Production Safety
+
+Container entrypoints should run `bin/rails lesli:db:prepare`. Rails determines when initialization requires seeds; Lesli preserves engine-before-host ordering and configures accounts once afterward. Run `bin/rails lesli:db:seed` explicitly to reapply seeds to an existing database. The redundant `lesli:db:build` task has been removed.
 
 Core seeds depend on application configuration, including:
 

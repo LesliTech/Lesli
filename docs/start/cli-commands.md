@@ -14,7 +14,6 @@ Commands under `lesli:` are provided by Lesli Core. Commands such as `server`, `
 | `bin/rails generate lesli NAME [field:type ...]` | Generates a complete engine resource | Yes: resource files, routes, and Account association |
 | `bin/rails lesli:install:migrations` | Copies Lesli Core migrations into the host application | Yes: migration files |
 | `bin/rails lesli:db:prepare` | Prepares the database and configures installed Lesli modules | Yes: schema and records |
-| `bin/rails lesli:db:build` | Prepares, seeds, and configures the database without dropping it | Yes: schema and application data |
 | `bin/rails lesli:db:seed` | Loads seeds and configures installed Lesli modules | Yes: application data |
 | `bin/rails lesli:db:rebuild` | Replaces and rebuilds the current database | **Destructive** |
 | `bin/rails lesli:resources:build` | Registers controllers and actions from the current routes | Yes: Lesli resource records |
@@ -102,27 +101,11 @@ It performs these operations:
 5. Scans and imports translations when LesliBabel is loaded.
 6. Prints `lesli:status`.
 
-The task does not load seed data, including when Rails creates a new database. Lesli preserves the standard Rails database preparation flow while temporarily disabling Rails' automatic seed loader. Run it after installing Lesli, adding an engine, or deploying schema and route changes. It has no production guard and writes schema and application records, so review migrations and use the application's normal deployment safeguards.
+Rails decides whether seed data is needed: when it initializes a database configured for seeding, Lesli loads installed engine seeds first and host application seeds afterward. On an already initialized database, pending migrations do not trigger seeds. Configuration runs once after preparation and any requested seeds.
 
-### Build the Database
+Use `bin/rails lesli:db:prepare` in container entrypoints, including Kamal. For an existing database that needs seed data reapplied, run `bin/rails lesli:db:seed` explicitly. Seeders should be repeatable and keep demonstration data conditional on the application's demo configuration.
 
-```shell
-bin/rails lesli:db:build
-```
-
-**Purpose:** Prepares a complete Lesli database without dropping existing data.
-
-It performs these operations:
-
-1. Invokes the same schema preparation used by `lesli:db:prepare`.
-2. Loads seeds from installed Lesli engines and the host application.
-3. Builds the resource index and initializes accounts and installed engines.
-4. Synchronizes LesliShield privileges and LesliBabel translations when those engines are loaded.
-5. Prints `lesli:status`.
-
-Use this command to initialize a new environment or update an existing database when both migrations and seed data must be applied. Unlike `lesli:db:rebuild`, it does not drop the database and is not restricted to development or test.
-
-The command is non-destructive at the database level, but its seeders can still create or update application records. Review every active seed file and use the application's normal backup and deployment safeguards before running it against persistent production data.
+The former `lesli:db:build` task has been removed. Replace startup calls with `lesli:db:prepare`; use `lesli:db:seed` for explicit reseeding. Unlike the previous Lesli implementation, preparation no longer suppresses Rails' initial seeding.
 
 ### Load Seed Data
 
@@ -130,7 +113,7 @@ The command is non-destructive at the database level, but its seeders can still 
 bin/rails lesli:db:seed
 ```
 
-**Purpose:** Loads seed files for each installed Lesli engine, invokes the host application's Rails `db:seed` task, and configures Lesli accounts and installed modules.
+**Purpose:** Loads seed files for each installed Lesli engine, loads the host application's seeds through `Rails.application.load_seed`, and configures Lesli accounts and installed modules.
 
 After loading seeds, the task rebuilds the resource index, initializes every Lesli account and its installed engines, synchronizes LesliShield privileges when available, and scans and imports LesliBabel translations when available. This ensures accounts created by seeders are ready to use.
 

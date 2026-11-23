@@ -41,12 +41,7 @@ namespace :lesli do
             Lesli::DatabaseTasks.new.rebuild
         end
 
-        desc "Create, migrate, seed & configure the Lesli database"
-        task build: :environment do
-            Lesli::DatabaseTasks.new.build
-        end
-
-        desc "Migrate and configure the Lesli database"
+        desc "Prepare and configure the Lesli database, seeding when Rails initializes it"
         task prepare: :environment do
             Lesli::DatabaseTasks.new.prepare
         end

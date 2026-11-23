@@ -33,14 +33,6 @@ Building a better future, one line of code at a time.
 module Lesli
     class DatabaseTasks
 
-        # Rails calls this object when db:prepare creates a new database. Its
-        # intentionally empty implementation keeps preparation separate from seeds.
-        class SeedlessLoader
-            def load_seed
-            end
-        end
-        private_constant :SeedlessLoader
-
         def rebuild
             reset_database
             seed_database
@@ -48,13 +40,8 @@ module Lesli
             print_status
         end
 
-        def build
-            prepare_database
-            seed_database
-            configure_database
-            print_status
-        end
-
+        # Rails decides whether initialization needs seeds. Existing databases
+        # only migrate and configure; use seed to load data explicitly.
         def prepare
             prepare_database
             configure_database
@@ -65,6 +52,17 @@ module Lesli
             seed_database
             configure_database
             print_status
+        end
+
+        # Rails expects its seed loader to respond to load_seed. During prepare,
+        # we register this instance so Rails still decides when seeds are needed,
+        # but Lesli can load engine seeds before host seeds that depend on them.
+        # By default, Rails loads only the host application's db/seeds.rb;
+        # Lesli coordinates loading the installed engines' seeds first.
+        # Keep configuration outside this callback: prepare configures accounts
+        # once, after preparation and any requested seeds have finished.
+        def load_seed
+            seed_database
         end
 
         private
@@ -86,7 +84,7 @@ module Lesli
             database_tasks = ActiveRecord::Tasks::DatabaseTasks
             original_seed_loader = database_tasks.seed_loader
 
-            database_tasks.seed_loader = SeedlessLoader.new
+            database_tasks.seed_loader = self
             Rake::Task["db:prepare"].invoke
         ensure
             database_tasks.seed_loader = original_seed_loader if database_tasks
@@ -102,7 +100,7 @@ module Lesli
             end
 
             Termline.info("Loading seeds for: Main app")
-            Rake::Task["db:seed"].invoke
+            Rails.application.load_seed
             Termline.br(2)
         end
 
