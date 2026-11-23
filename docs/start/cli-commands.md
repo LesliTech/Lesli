@@ -105,8 +105,6 @@ Rails decides whether seed data is needed: when it initializes a database config
 
 Use `bin/rails lesli:db:prepare` in container entrypoints, including Kamal. For an existing database that needs seed data reapplied, run `bin/rails lesli:db:seed` explicitly. Seeders should be repeatable and keep demonstration data conditional on the application's demo configuration.
 
-The former `lesli:db:build` task has been removed. Replace startup calls with `lesli:db:prepare`; use `lesli:db:seed` for explicit reseeding. Unlike the previous Lesli implementation, preparation no longer suppresses Rails' initial seeding.
-
 ### Load Seed Data
 
 ```shell

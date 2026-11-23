@@ -134,7 +134,7 @@ end
 
 ## Configuration and Production Safety
 
-Container entrypoints should run `bin/rails lesli:db:prepare`. Rails determines when initialization requires seeds; Lesli preserves engine-before-host ordering and configures accounts once afterward. Run `bin/rails lesli:db:seed` explicitly to reapply seeds to an existing database. The redundant `lesli:db:build` task has been removed.
+Container entrypoints should run `bin/rails lesli:db:prepare`. Rails determines when initialization requires seeds; Lesli preserves engine-before-host ordering and configures accounts once afterward. Run `bin/rails lesli:db:seed` explicitly to reapply seeds to an existing database.
 
 Core seeds depend on application configuration, including:
 
