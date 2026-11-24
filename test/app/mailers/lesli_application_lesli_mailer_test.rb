@@ -41,6 +41,50 @@ module Lesli
             end
         end
 
+        test "exposes the default Lesli email identity without an account" do
+            with_default_url_options(host: "example.com") do
+                mailer = ApplicationLesliMailer.new
+                mailer.send(:build_app_from_params, {})
+                branding = mailer.instance_variable_get(:@app).fetch(:mailer)
+
+                assert_equal "Lesli", branding[:name]
+                assert_equal "https://www.lesli.dev", branding[:website_url]
+                assert_match %r{\Ahttps://}, branding[:logo_url]
+                assert branding[:social_links].any?
+                assert branding[:store_links].any?
+                refute branding.key?(:templates)
+            end
+        end
+
+        test "host email identity permits disabling optional links without changing account data" do
+            original_config = Lesli.config.mailer
+            Lesli.config.mailer = original_config.merge(
+                name: "Hola.gt",
+                logo_url: "https://hola.gt/images/email-logo.png",
+                website_url: "https://hola.gt",
+                social_links: {},
+                store_links: {}
+            )
+
+            with_default_url_options(host: "accounts.example.com", protocol: :https) do
+                account = Struct.new(:id, :name).new(123, "Customer account")
+                user = Struct.new(:account).new(account)
+                mailer = ApplicationLesliMailer.new
+                mailer.send(:build_app_from_params, user: user)
+                app = mailer.instance_variable_get(:@app)
+
+                assert_equal "Hola.gt", app[:mailer][:name]
+                assert_equal "https://hola.gt/images/email-logo.png", app[:mailer][:logo_url]
+                assert_equal "https://hola.gt", app[:mailer][:website_url]
+                assert_empty app[:mailer][:social_links]
+                assert_empty app[:mailer][:store_links]
+                assert_equal "Customer account", app[:company][:name]
+                assert_equal "https://accounts.example.com/", app[:host]
+            end
+        ensure
+            Lesli.config.mailer = original_config
+        end
+
         private
 
         def with_default_url_options(options)

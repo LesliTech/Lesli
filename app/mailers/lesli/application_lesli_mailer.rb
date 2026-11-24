@@ -106,6 +106,10 @@ module Lesli
 
         def build_app_from_params(params)
 
+            # Shared email identity belongs to the host application, independently
+            # of the recipient's account. Read it for each email so host settings
+            # are available to every template without copying mailer classes.
+            @app[:mailer] = Lesli.config.mailer.except(:templates)
             @app[:host] = build_url("/")
             @app[:company] = {
                 id: 0,

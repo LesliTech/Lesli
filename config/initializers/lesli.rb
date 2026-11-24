@@ -149,7 +149,21 @@ Lesli.configure do |config|
 
     # Mailer module configuration
     config.mailer = {
-        templates: "lesli_assets/emails"
+        templates: "lesli_assets/emails",
+        name: "Lesli",
+        logo_url: "https://cdn.lesli.tech/leslicloud/brand/app-logo.png",
+        website_url: "https://www.lesli.dev",
+        # Use absolute HTTP(S) URLs. Empty hashes hide these optional sections.
+        social_links: {
+            facebook: "https://www.facebook.com/LesliTech",
+            x: "https://x.com/LesliTech",
+            instagram: "https://www.instagram.com/LesliTech",
+            linkedin: "https://www.linkedin.com/company/leslitech/"
+        },
+        store_links: {
+            app_store: "https://apps.apple.com/us/app/lesli/id1595893730",
+            google_play: "https://play.google.com/store/apps"
+        }
     }
 
 
