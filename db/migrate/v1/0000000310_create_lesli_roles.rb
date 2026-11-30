@@ -35,7 +35,7 @@ class CreateLesliRoles < ActiveRecord::Migration[7.0]
 
         create_table :lesli_roles do |t|
             t.string    :code
-            t.string    :name
+            t.string    :name, null: false
             t.string    :description
 
             # disable/enalbe role
@@ -66,6 +66,9 @@ class CreateLesliRoles < ActiveRecord::Migration[7.0]
             t.timestamps
         end
 
-        add_reference(:lesli_roles, :account, foreign_key: { to_table: :lesli_accounts })
+        add_reference(:lesli_roles, :account, null: false, foreign_key: { to_table: :lesli_accounts })
+
+        # Match the model's case-insensitive uniqueness for non-deleted roles.
+        add_index(:lesli_roles, "account_id, LOWER(name)", unique: true, where: "deleted_at IS NULL", name: "idx_lesli_roles_unique_account_name")
     end
 end
