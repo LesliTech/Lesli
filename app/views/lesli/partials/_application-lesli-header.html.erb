@@ -94,7 +94,11 @@ Building a better future, one line of code at a time.
     navigation_label: t("lesli.header.navigation", default: "Module navigation")
 ) do |header| %>
     <% header.with_logo do %>
-        <%= customization_instance_logo_tag(logo: "app-logo", options: { alt: "Lesli app logo" }) %>
+        <% if @lesli_account_logo_url %>
+            <%= image_tag(@lesli_account_logo_url, alt: current_user.account.name) %>
+        <% else %>
+            <%= customization_instance_logo_tag(logo: "app-logo", options: { alt: "Lesli app logo" }) %>
+        <% end %>
     <% end %>
     <% if engine_navigation_partial %>
         <% header.with_navigation do %>

@@ -151,6 +151,7 @@ Lesli.configure do |config|
     config.mailer = {
         templates: "lesli_assets/emails",
         name: "Lesli",
+        # A logical Rails image path or an absolute public URL.
         logo_url: "https://cdn.lesli.tech/leslicloud/brand/app-logo.png",
         website_url: "https://www.lesli.dev",
         # Use absolute HTTP(S) URLs. Empty hashes hide these optional sections.

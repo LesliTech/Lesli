@@ -111,6 +111,11 @@ module Lesli
             # are available to every template without copying mailer classes.
             @app[:mailer] = Lesli.config.mailer.except(:templates)
             @app[:host] = build_url("/")
+
+            # Rails resolves logical assets (including the host override and digest).
+            # Email clients need an absolute URL; asset-host and external URLs are preserved.
+            logo_path = view_context.image_path(@app[:mailer][:logo_url])
+            @app[:mailer][:logo_url] = URI.join(@app[:host], logo_path).to_s
             @app[:company] = {
                 id: 0,
                 name: "",

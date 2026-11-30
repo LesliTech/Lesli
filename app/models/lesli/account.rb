@@ -34,6 +34,12 @@ module Lesli
     class Account < ApplicationLesliRecord
         include AccountInitializer
         include AccountLogs
+        include ImageAttachable
+
+        attr_accessor :remove_logo
+
+        has_one_attached :logo
+        validates_image :logo
 
         # accounts always belongs to a user
         belongs_to :user, optional: true

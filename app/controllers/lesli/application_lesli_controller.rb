@@ -52,6 +52,7 @@ module Lesli
         before_action :set_requester
         before_action :set_timezone
         before_action :set_locale 
+        before_action :load_account_logo
         before_action :load_notifications
         before_action :load_announcements
         after_action :log_requests if defined?(LesliAudit)
@@ -72,6 +73,14 @@ module Lesli
         end
 
         private
+
+        def load_account_logo
+            return unless request.format.html? && !turbo_frame_request?
+            return unless respond_to?(:current_user, true) && current_user
+
+            logo = current_user.account.logo
+            @lesli_account_logo_url = main_app.rails_blob_path(logo, only_path: true) if logo.attached?
+        end
 
         def load_notifications
             @lesli[:notifications] = 0

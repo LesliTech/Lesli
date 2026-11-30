@@ -85,6 +85,37 @@ module Lesli
             Lesli.config.mailer = original_config
         end
 
+        test "resolves a logical logo through the Rails pipeline without mutating configuration" do
+            original_config = Lesli.config.mailer
+            Lesli.config.mailer = original_config.merge(logo_url: "lesli/lesli-logo.svg")
+
+            with_default_url_options(host: "accounts.example.com", protocol: :https, port: 8443) do
+                mailer = ApplicationLesliMailer.new
+                mailer.send(:build_app_from_params, {})
+                logo = mailer.instance_variable_get(:@app).dig(:mailer, :logo_url)
+
+                assert_match %r{\Ahttps://accounts.example.com:8443/assets/lesli/lesli-logo-[a-f0-9]+\.svg\z}, logo
+                assert_equal "lesli/lesli-logo.svg", Lesli.config.mailer[:logo_url]
+            end
+        ensure
+            Lesli.config.mailer = original_config
+        end
+
+        test "makes root-relative public logos absolute without adding a digest" do
+            original_config = Lesli.config.mailer
+            Lesli.config.mailer = original_config.merge(logo_url: "/images/email-logo.png")
+
+            with_default_url_options(host: "example.com", protocol: :https) do
+                mailer = ApplicationLesliMailer.new
+                mailer.send(:build_app_from_params, {})
+
+                assert_equal "https://example.com/images/email-logo.png",
+                    mailer.instance_variable_get(:@app).dig(:mailer, :logo_url)
+            end
+        ensure
+            Lesli.config.mailer = original_config
+        end
+
         private
 
         def with_default_url_options(options)

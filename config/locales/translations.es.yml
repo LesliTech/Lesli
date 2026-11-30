@@ -1,6 +1,9 @@
 ---
 es:
   lesli:
+    images:
+      invalid_format: "debe ser una imagen JPEG, PNG o WebP"
+      too_large: "no debe superar %{megabytes} MB"
     announcements:
       title: "Anuncios"
       open_link: "Ver detalles"
