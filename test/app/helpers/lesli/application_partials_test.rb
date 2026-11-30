@@ -26,7 +26,7 @@ module Lesli
                 assert_select ".lesli-application-header-count", text: "99+"
             end
             if defined?(LesliShield)
-                assert_select "a[href=?]", view.main_app.destroy_user_session_path
+                assert_select "a[href=?][data-turbo-method=delete][data-turbo-frame=_top]", view.main_app.destroy_user_session_path
             end
         end
 

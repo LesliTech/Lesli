@@ -82,7 +82,8 @@ Building a better future, one line of code at a time.
         actions << {
             url: main_app.destroy_user_session_path,
             label: t("lesli.header.logout", default: "Logout"),
-            icon: "ri-logout-circle-r-line"
+            icon: "ri-logout-circle-r-line",
+            data: { turbo_method: :delete, turbo_frame: "_top" }
         }
     end
 %>
