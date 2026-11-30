@@ -1,0 +1,18 @@
+# Publish manually using the shared LesliActions workflow.
+# RubyGems Trusted Publishing must be configured for this repository.
+name: "Publish gem"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    permissions:
+      contents: read
+      id-token: write
+    uses: LesliTech/LesliActions/.github/workflows/lesli-release-gem.yaml@master
+    with:
+      ruby-version: "3.3"

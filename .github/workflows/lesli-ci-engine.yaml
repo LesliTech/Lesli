@@ -22,7 +22,7 @@ jobs:
     name: "Test and integrate Rails engine"
     uses: LesliTech/LesliActions/.github/workflows/lesli-ci-engine.yaml@master
     with:
-      ruby-version: "3.3.5"
+      ruby-version: "3.3"
       rails-version: "8.1.4"
       module-directory: "engines"
       security-path: "."
