@@ -70,7 +70,7 @@ module Lesli
             account = lesli_accounts(:one).dup
             account.status = nil
             assert_not account.valid?
-            assert_includes account.errors[:status], "can't be blank"
+            assert account.errors.of_kind?(:status, :blank)
         end
 
         test "requires email (db constraint)" do

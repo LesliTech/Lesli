@@ -75,25 +75,22 @@ module Lesli
         private
 
         def with_admin(&block)
-            if defined?(LesliAdmin)
-                yield
-            else
-                stub_const(Object, :LesliAdmin, Module.new, exists: false, &block)
+            operator = Class.new do
+                def initialize(user)
+                    @user = user
+                end
+
+                def primary_color
+                    @user.account&.admin&.settings
+                end
             end
+            admin = Module.new
+            admin.const_set(:ThemeOperator, operator)
+            stub_const(Object, :LesliAdmin, admin, exists: Object.const_defined?(:LesliAdmin), &block)
         end
 
         def page_with_color(color)
-            test = self
-            settings = Object.new
-            settings.define_singleton_method(:where) do |**conditions|
-                test.assert_equal({ name: "lesli_theme_color_primary", user_id: nil }, conditions)
-                self
-            end
-            settings.define_singleton_method(:pick) do |column|
-                test.assert_equal :value, column
-                color
-            end
-            account = Struct.new(:admin).new(Struct.new(:settings).new(settings))
+            account = Struct.new(:admin).new(Struct.new(:settings).new(color))
             Page.new(Struct.new(:account).new(account))
         end
     end

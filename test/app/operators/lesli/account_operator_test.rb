@@ -17,7 +17,7 @@ module Lesli
 
         test "failed role creation rolls back the complete initialization" do
             account = Account.create!(name: "Rollback account", email: "rollback@example.com", status: "active", region: "america")
-            account.roles.delete_all
+            account.roles.each { |role| role.update_columns(deleted_at: Time.current) }
             # Model validation failure after creating the first role.
             roles = account.roles
             roles.define_singleton_method(:create_with) do |attributes|

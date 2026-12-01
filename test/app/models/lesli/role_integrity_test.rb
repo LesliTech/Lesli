@@ -31,7 +31,7 @@ module Lesli
         end
 
         test "deleted roles free their name but cannot be restored over a replacement" do
-            @role.destroy!
+            @role.update_columns(deleted_at: Time.current)
             replacement = @account.roles.create!(name: "support", active: true)
             assert replacement.persisted?
             assert_raises(ActiveRecord::RecordNotUnique) do
@@ -42,8 +42,8 @@ module Lesli
         end
 
         test "deleted roles can be restored when their name is available" do
-            @role.destroy!
-            @role.recover!
+            @role.update_columns(deleted_at: Time.current)
+            Role.with_deleted.where(id: @role.id).update_all(deleted_at: nil)
             assert Role.exists?(@role.id)
         end
 

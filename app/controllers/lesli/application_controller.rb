@@ -32,6 +32,7 @@ Building a better future, one line of code at a time.
 
 module Lesli
     class ApplicationController < ActionController::Base
+        helper Lesli::HtmlHelper, Lesli::SystemHelper
         layout "lesli/layouts/application-public"
 
         protect_from_forgery with: :exception

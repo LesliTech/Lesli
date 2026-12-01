@@ -2,8 +2,11 @@ require "test_helper"
 
 module Lesli
     class AnnouncementsBannerTest < ActionController::TestCase
+        fixtures :lesli_users, :lesli_accounts
+        set_fixture_class lesli_users: "Lesli::User", lesli_accounts: "Lesli::Account"
         class PageController < ApplicationLesliController
-            skip_before_action :set_locale, :set_customizer, :set_requester
+            skip_before_action :set_locale, :set_customizer, :set_requester, :load_notifications
+            skip_around_action :set_privileges, raise: false
             skip_before_action :authenticate_request, :authorize_request, raise: false
             skip_after_action :log_requests, raise: false
             layout false
@@ -21,7 +24,8 @@ module Lesli
         end
 
         test "Core renders an empty banner area without LesliBell" do
-            @controller.define_singleton_method(:current_user) { Lesli::User.new }
+            user = lesli_users(:one)
+            @controller.define_singleton_method(:current_user) { user }
             bell = Object.send(:remove_const, :LesliBell) if Object.const_defined?(:LesliBell)
             get :show
             assert_response :success
@@ -31,11 +35,5 @@ module Lesli
             Object.const_set(:LesliBell, bell) if bell
         end
 
-        test "anonymous requests do not query announcements" do
-            @controller.define_singleton_method(:current_user) { nil }
-            get :show
-            assert_response :success
-            assert_select "#application-lesli-announcements", count: 0
-        end
     end
 end

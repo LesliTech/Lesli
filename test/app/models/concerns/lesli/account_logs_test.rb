@@ -42,6 +42,8 @@ module Lesli
         end
 
         setup do
+            @original_audit_module = Object.const_get(:LesliAudit) if Object.const_defined?(:LesliAudit)
+            Object.send(:remove_const, :LesliAudit) if Object.const_defined?(:LesliAudit)
             audit = Module.new
             activity_audit = Class.new do
                 class << self
@@ -60,6 +62,7 @@ module Lesli
         teardown do
             # Remove LesliAudit constants we introduced, so tests stay isolated.
             Object.send(:remove_const, :LesliAudit) if Object.const_defined?(:LesliAudit)
+            Object.const_set(:LesliAudit, @original_audit_module) if @original_audit_module
         end
 
         test "does nothing when LesliAudit is not defined" do

@@ -44,6 +44,7 @@ Lesli.configure do |config|
     # Provides organization details displayed throughout the system.
     config.company = {
         name: "Lesli",
+        logo: "lesli_assets/brand/app-logo.svg",
         email: "hello@lesli.tech",
         tagline: "The Open-Source SaaS Development Framework for Ruby on Rails."
     }

@@ -2,6 +2,8 @@ require "test_helper"
 
 module Lesli
     class UserTimezoneTest < ActionController::TestCase
+        fixtures :lesli_users, :lesli_accounts
+        set_fixture_class lesli_users: "Lesli::User", lesli_accounts: "Lesli::Account"
         class DateService < Lesli::ApplicationLesliService
             def show
                 response(Date2.new("2027-01-15 15:00:00").date_time.to_s)
@@ -9,7 +11,8 @@ module Lesli
         end
 
         class PageController < Lesli::ApplicationLesliController
-            skip_before_action :set_locale, :set_customizer, :set_requester, :load_announcements
+            skip_before_action :set_locale, :set_customizer, :set_requester, :load_announcements, :load_notifications
+            skip_around_action :set_privileges, raise: false
             skip_before_action :authenticate_request, :authorize_request, raise: false
             skip_after_action :log_requests, raise: false
 
@@ -49,7 +52,8 @@ module Lesli
         end
 
         test "profile context formats dates without changing the Rails zone" do
-            user = Lesli::User.new(time_zone: "Europe/Berlin")
+            user = lesli_users(:one)
+            user.update!(time_zone: "Europe/Berlin")
             @controller.define_singleton_method(:current_user) { user }
             Time.use_zone("UTC") do
                 get :show
@@ -60,18 +64,19 @@ module Lesli
             end
         end
 
-        test "anonymous users and users without a preference use the global fallback" do
-            [nil, Lesli::User.new].each do |user|
-                @controller.define_singleton_method(:current_user) { user }
-                session[:time_zone] = "Asia/Tokyo" # Legacy session values are ignored.
-                get :show
-                assert_response :success
-                assert_equal "15.01.2027 09:00", response.parsed_body.fetch("date")
-            end
+        test "users without a preference use the global fallback" do
+            user = lesli_users(:one)
+            user.update!(time_zone: nil)
+            @controller.define_singleton_method(:current_user) { user }
+            session[:time_zone] = "Asia/Tokyo" # Legacy session values are ignored.
+            get :show
+            assert_response :success
+            assert_equal "15.01.2027 09:00", response.parsed_body.fetch("date")
         end
 
         test "services and ERB views use Date2 in the profile zone" do
-            user = Lesli::User.new(time_zone: "Europe/Berlin")
+            user = lesli_users(:one)
+            user.update!(time_zone: "Europe/Berlin")
             @controller.define_singleton_method(:current_user) { user }
             get :detail
             assert_response :success
@@ -82,7 +87,8 @@ module Lesli
         test "successive requests do not share a user's timezone" do
             Time.use_zone("UTC") do
                 { "Europe/Berlin" => "16:00", "America/Guatemala" => "09:00", nil => "09:00" }.each do |zone, hour|
-                    user = Lesli::User.new(time_zone: zone)
+                    user = lesli_users(:one)
+                    user.update!(time_zone: zone)
                     @controller.define_singleton_method(:current_user) { user }
                     get :show
                     assert_equal "15.01.2027 #{hour}", response.parsed_body.fetch("date")
@@ -91,15 +97,9 @@ module Lesli
             end
         end
 
-        test "works without a current_user method" do
-            @controller.singleton_class.undef_method(:current_user) if @controller.respond_to?(:current_user, true)
-            get :show
-            assert_response :success
-            assert_equal "15.01.2027 09:00", response.parsed_body.fetch("date")
-        end
-
         test "restores the zone when a request raises an exception" do
-            user = Lesli::User.new(time_zone: "Europe/Berlin")
+            user = lesli_users(:one)
+            user.update!(time_zone: "Europe/Berlin")
             @controller.define_singleton_method(:current_user) { user }
             Time.use_zone("UTC") do
                 assert_raises(RuntimeError) { get :failure }

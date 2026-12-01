@@ -4,6 +4,9 @@ module Lesli
     class ApplicationPartialsTest < LesliTesting::ViewTester
         test "header integration supplies branding and available actions" do
             @lesli = { notifications: 105 }
+            def view.navigation_allowed?(*)
+                true
+            end
             def view.navigation_partial
                 nil
             end

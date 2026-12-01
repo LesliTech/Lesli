@@ -128,7 +128,7 @@ module Lesli
             user = lesli_users(:one).dup
             user.email = ""
             assert_not user.valid?
-            assert_includes user.errors[:email], "can't be blank"
+            assert user.errors.of_kind?(:email, :blank)
         end
 
         test "uid is unique" do

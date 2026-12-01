@@ -246,9 +246,9 @@
     <section class="welcome-hero" aria-labelledby="welcome-title">
         <div class="welcome-content">
             <div class="welcome-brand">
-                <%= customization_instance_logo_tag(
-                    logo: "app-logo",
-                    options: { alt: "Lesli", width: 192, height: 79 }
+                <%= image_tag(
+                    Lesli.config.company[:logo].presence || "lesli_assets/brand/app-logo.svg",
+                    alt: Lesli.config.company[:name], width: 192, height: 79
                 ) %>
             </div>
 
