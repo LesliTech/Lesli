@@ -65,10 +65,13 @@ def create_account_user(account:, email:, role_name:, first_name:, last_name:, p
     end
 
     if credentials_created
-        Termline.success(
-            "#{role_name.capitalize} user created successfully with " \
-            "email: #{email} and password: #{password}"
-        )
+        message = "#{role_name.capitalize} user created successfully with email: #{email}."
+        if Rails.env.development? || Lesli.config.demo
+            message += " Password: #{password}"
+        else
+            message += " Use password recovery to set your password."
+        end
+        Termline.success(message)
     end
 
     user

@@ -54,6 +54,7 @@ module Lesli
             router.mount LesliAudit::Engine => "/audit" if defined?(LesliAudit)
             router.mount LesliBabel::Engine => "/babel" if defined?(LesliBabel)
             router.mount LesliMailer::Engine => "/mailer" if defined?(LesliMailer)
+            router.mount LesliSocial::Engine => "/social" if defined?(LesliSocial)
             router.mount LesliShield::Engine => "/shield" if defined?(LesliShield)
             router.mount LesliPapers::Engine => "/papers" if defined?(LesliPapers)
             router.mount LesliSupport::Engine => "/support" if defined?(LesliSupport)

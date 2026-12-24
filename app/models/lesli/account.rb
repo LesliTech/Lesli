@@ -61,6 +61,7 @@ module Lesli
         has_one :letter, class_name: "LesliLetter::Account"
         has_one :papers, class_name: "LesliPapers::Account"
         has_one :mailer, class_name: "LesliMailer::Account", foreign_key: :account_id, inverse_of: :account
+        has_one :social, class_name: "LesliSocial::Account", foreign_key: :account_id, inverse_of: :account
         has_one :support, class_name: "LesliSupport::Account", foreign_key: :account_id, inverse_of: :account
         has_one :contacts, class_name: "LesliContacts::Account", foreign_key: :account_id, inverse_of: :account
         has_one :calendar, class_name: "LesliCalendar::Account", foreign_key: :account_id, inverse_of: :account

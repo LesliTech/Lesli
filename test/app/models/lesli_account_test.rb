@@ -24,6 +24,7 @@ module Lesli
                 admin: "LesliAdmin::Account",
                 shield: "LesliShield::Account",
                 mailer: "LesliMailer::Account",
+                social: "LesliSocial::Account",
                 support: "LesliSupport::Account",
                 contacts: "LesliContacts::Account",
                 calendar: "LesliCalendar::Account",

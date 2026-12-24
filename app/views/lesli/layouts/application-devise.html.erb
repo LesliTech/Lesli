@@ -35,7 +35,11 @@ Building a better future, one line of code at a time.
 <!DOCTYPE html>
 <html lang="<%= I18n.locale %>">
 <head>
+    <meta name="robots" content="noindex, nofollow">
     <%= render(partial: "lesli/partials/application-lesli-head") %>
+    <% if hotwire_native_app? %>
+        <%= javascript_include_tag(lesli_asset_path(:lesli_assets, "application"), defer: true, "data-turbo-track": "reload") %>
+    <% end %>
     <%= yield :head %>
     <%= stylesheet_link_tag(lesli_asset_path(:lesli_assets, "public"), media: "all") %>
     <%= stylesheet_link_tag(lesli_asset_path(:lesli_view, "view"), media: "all") %>

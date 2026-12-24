@@ -47,6 +47,7 @@ module Lesli
             security
             audit
             babel
+            social
         ].freeze
 
         def navigation_partial
@@ -178,9 +179,9 @@ module Lesli
         end
 
         # 03.07 Social engine
-        def navigation_engine_social(title: "Social", subtitle: "Team social network")
-            return unless defined? CloudSocial
-            navigation_engine_item(title,subtitle,"social",cloud_social.root_path,controller_path.include?("cloud_social"))
+        def navigation_engine_social(title: "Social", subtitle: "Social Networking & Community")
+            return unless defined? LesliSocial
+            navigation_engine_item(title,subtitle,"social",lesli_social.root_path,controller_path.include?("lesli_social"))
         end
 
         # 03.08 Bell engine
