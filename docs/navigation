@@ -1,4 +1,4 @@
-<%= navigation_for_folder("engines", "lesli", "about", order:["lesli", "features", "architecture", "ecosystem", "demo"]) %>
+<%= navigation_for_folder("engines", "lesli", "about", order:["lesli", "philosophy", "features", "architecture", "ecosystem", "demo"]) %>
 <%= navigation_for_folder("engines", "lesli", "start", order:["installation", "cli-commands", "development", "configuration", "credentials"]) %>
 <ul>
     <li><h3><%= link_to("Tutorials", "/engines/lesli/tutorials") %></h3></li>

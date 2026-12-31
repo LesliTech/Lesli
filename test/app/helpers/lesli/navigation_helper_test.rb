@@ -107,6 +107,9 @@ module Lesli
             assert_includes html, "Admin"
             assert_includes html, "Admin area"
             assert_includes html, "is-active"
+            assert_includes html, "text-collection-administration"
+            assert_includes html, "engine-admin"
+            refute_includes html, "scale-105"
         end
 
         test "navigation_engine_item renders inactive item" do

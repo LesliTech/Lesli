@@ -8,6 +8,8 @@ Stable releases are identified by versioned gems, Git tags, and GitHub Releases.
 
 ## Choose the Correct Repository
 
+When a change could benefit several Engines, use [The Lesli Philosophy](/engines/lesli/about/philosophy/) to decide which behavior belongs in the framework and which belongs in an application.
+
 Start by locating the package that owns the behavior:
 
 | Change | Repository |

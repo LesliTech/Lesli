@@ -83,20 +83,14 @@ module Lesli
             active = current_page?(path)
 
             item_class = class_names(
-                "group flex items-center gap-4 rounded-2xl px-4 py-3 text-base font-medium transition focus:outline-none focus:ring-2 focus:ring-primary/30",
-                "lg:gap-2 lg:rounded-xl lg:px-4 lg:py-2 lg:text-md",
-                active ? "text-primary-strong" : "text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900 lg:text-neutral-500"
+                "inline-flex min-h-9 items-center gap-1.5 rounded-md px-3 py-1 text-sm font-medium",
+                "motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-primary pointer-coarse:min-h-11",
+                active ? "text-primary-strong" : "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900"
             )
 
-            icon_class = class_names(
-                icon,
-                "text-[24px] leading-none transition lg:text-[18px]",
-                active ? "text-primary" : "text-neutral-500 group-hover:text-neutral-900"
-            )
-
-            link_to(path, { class: item_class }, data: { turbo_frame: "_top" }) do
+            link_to(path, class: item_class, aria: { current: ("page" if active) }, data: { turbo_frame: "_top" }) do
                 if icon
-                    concat content_tag(:i, nil, class: icon_class)
+                    concat content_tag(:i, nil, class: class_names(icon, "text-lg leading-none"), aria: { hidden: true })
                 end
 
                 concat content_tag(:span, label)
@@ -366,44 +360,42 @@ module Lesli
             return nil if modules_hidden.include?(path)
 
             card_classes = class_names(
-                "group relative overflow-hidden",
-                "flex min-h-[210px] w-full flex-col items-center justify-center",
-                "rounded-2xl border bg-white px-6 py-8 text-center shadow-sm",
-                "transition-all duration-200 ease-out",
-                "hover:-translate-y-0.5 hover:border-[var(--lesli-color-primary)] hover:shadow-lg",
-                "focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--lesli-color-primary)]/15",
-                is_active ? "is-active border-[var(--lesli-color-primary)] bg-primary-soft" : "border-neutral-200"
+                "flex min-h-44 w-full min-w-0 flex-col items-center justify-center gap-3 rounded-xl border p-5 text-center",
+                "motion-safe:transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                is_active ? "is-active border-primary bg-primary-soft" : "border-neutral-200 bg-white"
             )
 
             content_tag(:a, id: path.gsub("/", ""), href: path, class: card_classes, data: { turbo: false }) do
+                icon_classes = class_names(
+                    "flex size-14 items-center justify-center rounded-xl [&_svg]:size-9 [&_svg]:fill-current",
+                    collection_icon_classes(icon)
+                )
                 safe_join([
-                    content_tag(:div, class: [
-                        "mb-5 flex h-16 w-16 items-center justify-center",
-                        "transition-all duration-200",
-                        "group-hover:scale-105",
-                        "[&_svg]:h-12 [&_svg]:w-12",
-                        "[&_svg]:fill-[var(--lesli-color-primary)]",
-                        "[&_svg_path]:fill-[var(--lesli-color-primary)]"
-                    ].join(" ")) do
-                        lesli_svg("engine-#{icon}")
-                    end,
-
-                    content_tag(:div, class: "px-2") do
+                    content_tag(:div, lesli_svg("engine-#{icon}"), class: icon_classes, aria: { hidden: true }),
+                    content_tag(:div, class: "min-w-0 max-w-full break-words") do
                         safe_join([
-                            content_tag(:span, title, class: "block text-xl font-semibold leading-6 tracking-tight text-[var(--lesli-color-primary)]"),
-                            content_tag(:p, subtitle, class: "mt-2 font-[OpenSans] text-sm font-normal leading-5 text-neutral-500")
+                            content_tag(:span, title, class: "block text-base font-semibold leading-6 text-neutral-900"),
+                            content_tag(:p, subtitle, class: "mt-1 font-[OpenSans] text-sm font-normal leading-5 text-neutral-600")
                         ])
-                    end,
-
-                    content_tag(:span, "arrow_forward", {
-                        class: class_names(
-                            "material-symbols absolute right-5 top-5 text-lg text-[var(--lesli-color-primary)]",
-                            "transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100",
-                            is_active ? "opacity-100" : "opacity-0"
-                        ),
-                        aria: { hidden: true }
-                    })
+                    end
                 ])
+            end
+        end
+
+        # Keep complete utility names visible to the LesliAssets scanner.
+        def collection_icon_classes(icon)
+            case icon.to_s
+            when "admin", "team" then "bg-collection-administration/10 text-collection-administration"
+            when "contacts", "house", "mailer", "proposal" then "bg-collection-sales/10 text-collection-sales"
+            when "calendar", "focus", "letter", "dashboard", "social", "bell", "time", "talk", "storage", "papers"
+                "bg-collection-productivity/10 text-collection-productivity"
+            when "books", "things", "realty" then "bg-collection-finance/10 text-collection-finance"
+            when "audit" then "bg-collection-analytics/10 text-collection-analytics"
+            when "scraper" then "bg-collection-intelligence/10 text-collection-intelligence"
+            when "kb", "support", "portal", "shared" then "bg-collection-it/10 text-collection-it"
+            when "shield", "security" then "bg-collection-security/10 text-collection-security"
+            when "babel", "api", "federation", "one", "development" then "bg-collection-integration/10 text-collection-integration"
+            else "bg-primary-soft text-primary"
             end
         end
     end

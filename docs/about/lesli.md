@@ -14,6 +14,8 @@ Lesli is fully open source and designed to save development teams months of work
 
 Instead of rebuilding common SaaS capabilities from scratch, you can focus on delivering the features that make your product different.
 
+[The Lesli Philosophy](/engines/lesli/about/philosophy/) explains how shared conventions guide these decisions and where your application can specialize.
+
 Lesli is published under the **GNU General Public License v3 (GPLv3)**. You are free to use, modify, and redistribute it under the terms of that license.
 
 ---
