@@ -101,6 +101,9 @@ Building a better future, one line of code at a time.
             <%= customization_instance_logo_tag(logo: "app-logo", options: { alt: "Lesli app logo" }) %>
         <% end %>
     <% end %>
+    <% header.with_shortcuts do %>
+        <%= render "lesli/partials/header_actions" %>
+    <% end %>
     <% if engine_navigation_partial %>
         <% header.with_navigation do %>
             <%= render(engine_navigation_partial) %>

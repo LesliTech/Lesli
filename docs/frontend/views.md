@@ -99,6 +99,18 @@ See the [LesliView documentation](/gems/view/) for the available layouts, compon
 
 ---
 
+## Host header links
+
+Override `app/views/lesli/partials/_header_actions.html.erb` in the host.
+The partial is empty by default. Its links appear before the standard header
+actions, including on pages served by mounted engines.
+
+```erb
+<% if navigation_allowed?("reports", :index) %>
+    <%= link_to t("navigation.reports"), main_app.reports_path, data: { turbo_frame: "_top" } %>
+<% end %>
+```
+
 ## Engine Navigation
 
 An engine can provide navigation at:

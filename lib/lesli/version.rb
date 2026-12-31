@@ -1,4 +1,4 @@
 module Lesli
-  VERSION = "5.1.21"
-  BUILD = "1798122259"
+  VERSION = "5.1.22"
+  BUILD = "1798686193"
 end
